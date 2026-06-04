@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Desempeño AT Mobile</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#0b2f5b"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="AT Mobile"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --blue:#0b2f5b;--blue2:#2563eb;--cyan:#38bdf8;--bg:#eef4fb;--card:#fff;
+  --text:#0f172a;--muted:#64748b;--border:#dbe7f3;--green:#16a34a;--red:#dc2626;--yellow:#f59e0b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,Arial,sans-serif;background:
+  radial-gradient(circle at 8% 8%, rgba(37,99,235,.16), transparent 34%),
+  linear-gradient(135deg,#f8fbff,#eef4fb 60%,#fff);
+  color:var(--text);min-height:100vh;
+}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+textarea{resize:vertical;min-height:94px}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px}
+.brand{font-size:22px;font-weight:950;color:var(--blue);letter-spacing:.7px}
+.hero{margin:18px 0 30px}
+.hero h1{font-size:40px;line-height:1;margin:0 0 12px;color:var(--blue)}
+.hero p{color:var(--muted);font-weight:700;line-height:1.5}
+.card{
+  background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);
+  border-radius:24px;padding:20px;box-shadow:0 22px 60px rgba(15,23,42,.12)
+}
+input,select,textarea{
+  width:100%;border:1px solid rgba(148,163,184,.34);border-radius:16px;padding:14px;background:#fff;color:var(--text);outline:none
+}
+label{display:block;font-size:12px;color:var(--muted);font-weight:900;margin:10px 0 6px;text-transform:uppercase}
+.primary{width:100%;border:0;border-radius:18px;padding:15px 18px;background:linear-gradient(135deg,var(--blue2),#0ea5e9);color:#fff;font-weight:950;box-shadow:0 14px 30px rgba(37,99,235,.22)}
+.secondary{border:1px solid rgba(37,99,235,.18);background:#fff;color:var(--blue);border-radius:18px;padding:13px 16px;font-weight:900}
+.ghost{border:0;background:rgba(37,99,235,.08);color:var(--blue);border-radius:18px;padding:13px 16px;font-weight:900}
+.msg{margin-top:12px;border-radius:16px;padding:12px;font-weight:800}
+.error{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}.warn{background:#fff7ed;color:#9a3412}
+.app{min-height:100vh;padding-bottom:82px}
+.header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(148,163,184,.25);padding:14px 16px}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header h2{margin:0;color:var(--blue);font-size:18px}
+.header small{display:block;color:var(--muted);font-weight:800;margin-top:3px}
+.user{font-size:12px;background:#eef6ff;color:var(--blue);border:1px solid #dbeafe;border-radius:999px;padding:8px 10px;font-weight:950}
+.main{padding:16px;max-width:720px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:14px;box-shadow:0 12px 34px rgba(15,23,42,.08)}
+.kpi small{color:var(--muted);font-weight:900}.kpi b{display:block;font-size:24px;color:var(--blue);margin-top:4px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid rgba(148,163,184,.26);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30}
+.tabs button{border:0;background:transparent;border-radius:16px;padding:9px 4px;color:var(--muted);font-size:12px;font-weight:950}
+.tabs button.active{background:linear-gradient(135deg,rgba(37,99,235,.13),rgba(56,189,248,.13));color:var(--blue)}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+.worker{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+.photo{width:58px;height:58px;border-radius:18px;background:#eef4fb;object-fit:cover;display:grid;place-items:center;font-weight:950;color:var(--blue)}
+.title{font-weight:950;color:#071f3e}.sub{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+.badge{display:inline-flex;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:950;border:1px solid}
+.pos{background:#dcfce7;color:#166534;border-color:#bbf7d0}.neg{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.note{margin-bottom:10px}.note h3{margin:0 0 6px;color:var(--blue);font-size:16px}.note p{margin:6px 0;color:#334155;line-height:1.4}
+.actions{display:grid;gap:10px;margin-top:12px}.actions.two{grid-template-columns:1fr 1fr}
+.worker-detail{text-align:center}.worker-detail img{width:124px;height:124px;border-radius:30px;object-fit:cover;border:1px solid var(--border);background:#eef4fb}
+.empty{padding:18px;border-radius:18px;background:#f8fbff;color:var(--muted);font-weight:800;text-align:center}
+.formgrid{display:grid;gap:10px}
+.floating{position:fixed;right:16px;bottom:86px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--blue2),var(--cyan));color:white;font-size:28px;font-weight:950;box-shadow:0 16px 40px rgba(37,99,235,.32)}
+@media(min-width:680px){.login{max-width:520px;margin:auto}.tabs{left:50%;transform:translateX(-50%);max-width:720px;border-radius:24px 24px 0 0}.floating{right:calc(50% - 340px + 16px)}}
+</style>
+</head>
+<body>
+<section id="login" class="login">
+  <div class="brand">VALEPAC · EDS 40098</div>
+  <div class="hero">
+    <h1>Desempeño AT Mobile</h1>
+    <p>Acceso móvil para Brian. Registra anotaciones, revisa nómina y agrega atendedores desde terreno.</p>
+  </div>
+  <div class="card">
+    <label>Usuario</label>
+    <input id="loginUser" autocomplete="username" placeholder="briancalderon"/>
+    <label>Contraseña</label>
+    <input id="loginPass" autocomplete="current-password" type="password" placeholder="••••••••"/>
+    <div style="height:14px"></div>
+    <button class="primary" onclick="loginApp()">Ingresar</button>
+    <div id="loginMsg"></div>
+  </div>
+</section>
+
+<section id="app" class="app hidden">
+  <header class="header">
+    <div class="header-row">
+      <div>
+        <h2>Desempeño AT Mobile</h2>
+        <small>Jefe de Protocolo y Servicio</small>
+      </div>
+      <div class="user">Brian</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="homeView">
+      <div class="kpis">
+        <div class="kpi"><small>Atendedores</small><b id="kAt">0</b></div>
+        <div class="kpi"><small>Positivas</small><b id="kPos">0</b></div>
+        <div class="kpi"><small>Negativas</small><b id="kNeg">0</b></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--blue)">Acciones rápidas</h2>
+        <div class="actions">
+          <button class="primary" onclick="showView('noteView')">+ Nueva anotación</button>
+          <button class="secondary" onclick="showView('nominaView')">Ver nómina</button>
+          <button class="ghost" onclick="showView('addWorkerView')">Agregar atendedor</button>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--blue)">Últimas anotaciones</h2>
+        <div id="lastNotes"></div>
+      </div>
+    </section>
+
+    <section id="noteView" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--blue)">Nueva anotación</h2>
+        <div class="formgrid">
+          <label>Trabajador</label>
+          <select id="noteTrabajador"></select>
+          <label>Tipo</label>
+          <select id="noteTipo"><option>Positiva</option><option>Negativa</option></select>
+          <label>Fecha y hora</label>
+          <input id="noteFecha" type="datetime-local"/>
+          <label>Título</label>
+          <input id="noteTitulo" placeholder="Ej: Excelente protocolo de atención"/>
+          <label>Categoría</label>
+          <select id="noteCategoria">
+            <option>Protocolo de atención</option><option>Servicio al cliente</option><option>Presentación personal</option>
+            <option>Puntualidad</option><option>Trabajo en equipo</option><option>Seguridad</option><option>Operación</option><option>Otro</option>
+          </select>
+          <label>Detalle</label>
+          <textarea id="noteDetalle" placeholder="Describe la situación de forma objetiva"></textarea>
+          <label>Acción / seguimiento</label>
+          <textarea id="noteAccion" placeholder="Compromiso, retroalimentación o seguimiento"></textarea>
+          <label>Respaldo: foto o archivo</label>
+          <input id="noteArchivo" type="file" accept=".pdf,image/*,.xlsx,.xls" capture="environment"/>
+          <button class="primary" onclick="createAtNote()">Guardar anotación</button>
+          <button class="secondary" onclick="resetNoteForm()">Limpiar campos</button>
+          <div id="noteMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="nominaView" class="hidden">
+      <div class="toolbar">
+        <input id="workerSearch" oninput="renderWorkers()" placeholder="Buscar atendedor"/>
+        <button class="secondary" onclick="loadAll()">Actualizar</button>
+      </div>
+      <div id="workerList"></div>
+    </section>
+
+    <section id="workerView" class="hidden">
+      <div id="workerDetail"></div>
+    </section>
+
+    <section id="addWorkerView" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--blue)">Agregar atendedor</h2>
+        <div class="formgrid">
+          <label>Nombre</label>
+          <input id="atNombre" placeholder="Nombre completo"/>
+          <label>RUT</label>
+          <input id="atRut" placeholder="12.345.678-9"/>
+          <label>Fecha ingreso EDS</label>
+          <input id="atFechaIngreso" type="date"/>
+          <label>Foto</label>
+          <input id="atFoto" type="file" accept="image/*" capture="environment"/>
+          <button class="primary" onclick="createWorker()">Guardar atendedor</button>
+          <button class="secondary" onclick="resetWorkerForm()">Limpiar campos</button>
+          <div id="atMsg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="floating" onclick="showView('noteView')">+</button>
+
+  <nav class="tabs">
+    <button id="tabHome" class="active" onclick="showView('homeView')">Inicio</button>
+    <button id="tabNote" onclick="showView('noteView')">Anotar</button>
+    <button id="tabNomina" onclick="showView('nominaView')">Nómina</button>
+  </nav>
+</section>
+
+<script>
+const SUPABASE_URL='https://emyskqnsyspzjrguycjk.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVteXNrcW5zeXNwempyZ3V5Y2prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5MDg5NDcsImV4cCI6MjA5NTQ4NDk0N30.bLCSwgLCop1Gg4rCbunFe4YCP_KHxIIFGF28vR0XD-0';
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const bucket='documentos-sec';
+let workers=[],notes=[],selectedWorker=null;
+
+function loginApp(){
+  const u=(loginUser.value||'').trim().toLowerCase();
+  const p=(loginPass.value||'').trim();
+  if(u==='briancalderon'&&p==='brian2026'){
+    login.classList.add('hidden');
+    app.classList.remove('hidden');
+    loadAll();
+    return;
+  }
+  loginMsg.innerHTML='<div class="msg error">Usuario o contraseña incorrectos.</div>';
+}
+
+function fmt(d){if(!d)return '-';return new Date(d).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})}
+function badge(t){return `<span class="badge ${t==='Positiva'?'pos':'neg'}">${t}</span>`}
+function msg(el,txt,type='ok'){el.innerHTML=`<div class="msg ${type}">${txt}</div>`}
+
+function showView(id){
+  ['homeView','noteView','nominaView','workerView','addWorkerView'].forEach(v=>document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  tabHome.classList.toggle('active',id==='homeView');
+  tabNote.classList.toggle('active',id==='noteView');
+  tabNomina.classList.toggle('active',id==='nominaView'||id==='workerView'||id==='addWorkerView');
+  if(id==='noteView')resetNoteForm();
+  if(id==='addWorkerView')resetWorkerForm();
+}
+
+async function loadAll(){
+  await loadWorkers();
+  await loadNotes();
+  renderHome();
+  renderWorkers();
+  fillWorkersSelect();
+}
+
+async function loadWorkers(){
+  const {data,error}=await client.from('atendedores_nomina').select('*').order('nombre',{ascending:true});
+  if(error){alert('Error cargando nómina: '+error.message);return}
+  workers=data||[];
+}
+
+async function loadNotes(){
+  const {data,error}=await client.from('anotaciones_desempeno_at').select('*, atendedores_nomina(nombre,rut,foto_url)').order('fecha_anotacion',{ascending:false});
+  if(error){alert('Error cargando anotaciones: '+error.message);return}
+  notes=data||[];
+}
+
+function renderHome(){
+  kAt.textContent=workers.length;
+  kPos.textContent=notes.filter(n=>n.tipo==='Positiva').length;
+  kNeg.textContent=notes.filter(n=>n.tipo==='Negativa').length;
+  lastNotes.innerHTML=notes.slice(0,5).map(n=>`
+    <div class="note card" style="box-shadow:none;padding:14px">
+      <h3>${n.titulo||'Anotación'}</h3>
+      ${badge(n.tipo)}
+      <p>${n.atendedores_nomina?.nombre||'Trabajador no asignado'} · ${fmt(n.fecha_anotacion)}</p>
+    </div>
+  `).join('')||'<div class="empty">Sin anotaciones registradas.</div>';
+}
+
+function fillWorkersSelect(){
+  noteTrabajador.innerHTML='<option value="">Seleccionar trabajador</option>'+workers.map(w=>`<option value="${w.id}">${w.nombre} · ${w.rut}</option>`).join('');
+}
+
+function renderWorkers(){
+  const q=(workerSearch?.value||'').toLowerCase();
+  const list=workers.filter(w=>`${w.nombre||''} ${w.rut||''}`.toLowerCase().includes(q));
+  workerList.innerHTML=list.map(w=>`
+    <div class="card worker" onclick="openWorker(${w.id})">
+      ${w.foto_url?`<img class="photo" src="${w.foto_url}">`:`<div class="photo">👤</div>`}
+      <div>
+        <div class="title">${w.nombre||'-'}</div>
+        <div class="sub">${w.rut||'-'} · Ingreso: ${w.fecha_ingreso||'-'}</div>
+      </div>
+    </div>
+  `).join('')||'<div class="empty">Sin atendedores registrados.</div>';
+}
+
+function openWorker(id){
+  selectedWorker=workers.find(w=>w.id===id);
+  if(!selectedWorker)return;
+  const w=selectedWorker;
+  const wn=notes.filter(n=>n.trabajador_id===id);
+  const pos=wn.filter(n=>n.tipo==='Positiva').length;
+  const neg=wn.filter(n=>n.tipo==='Negativa').length;
+  workerDetail.innerHTML=`
+    <div class="card worker-detail">
+      ${w.foto_url?`<img src="${w.foto_url}">`:`<div class="photo" style="width:124px;height:124px;margin:0 auto">👤</div>`}
+      <h2 style="color:var(--blue);margin-bottom:4px">${w.nombre}</h2>
+      <p class="sub">${w.rut||'-'} · Ingreso: ${w.fecha_ingreso||'-'}</p>
+      <div class="kpis" style="margin-top:14px">
+        <div class="kpi"><small>Total</small><b>${wn.length}</b></div>
+        <div class="kpi"><small>+</small><b>${pos}</b></div>
+        <div class="kpi"><small>-</small><b>${neg}</b></div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="prepareNoteForWorker(${w.id})">Nueva anotación</button>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h2 style="margin-top:0;color:var(--blue)">Historial</h2>
+      ${wn.map(n=>`
+        <div class="note">
+          <h3>${n.titulo||'-'}</h3>
+          ${badge(n.tipo)}
+          <p><b>${fmt(n.fecha_anotacion)}</b> · ${n.responsable||'Brian Calderón'}</p>
+          <p>${n.detalle||''}</p>
+          ${n.accion?`<p><b>Acción:</b> ${n.accion}</p>`:''}
+          ${n.archivo_url?`<a href="${n.archivo_url}" target="_blank">Ver respaldo</a>`:''}
+        </div>
+      `).join('')||'<div class="empty">Sin anotaciones para este trabajador.</div>'}
+    </div>
+  `;
+  showView('workerView');
+}
+
+function prepareNoteForWorker(id){
+  showView('noteView');
+  noteTrabajador.value=id;
+}
+
+function resetNoteForm(){
+  noteTrabajador.value='';
+  noteTipo.value='Positiva';
+  noteFecha.value='';
+  noteTitulo.value='';
+  noteCategoria.value='Protocolo de atención';
+  noteDetalle.value='';
+  noteAccion.value='';
+  noteArchivo.value='';
+  noteMsg.innerHTML='';
+}
+
+function resetWorkerForm(){
+  atNombre.value='';
+  atRut.value='';
+  atFechaIngreso.value='';
+  atFoto.value='';
+  atMsg.innerHTML='';
+}
+
+async function createAtNote(){
+  const trabajador_id=noteTrabajador.value;
+  const titulo=noteTitulo.value.trim();
+  if(!trabajador_id||!titulo){msg(noteMsg,'Selecciona trabajador e ingresa título.','error');return}
+
+  let archivo_url=null,archivo_nombre=null;
+  const file=noteArchivo.files[0];
+  if(file){
+    const path=`desempeno-at/mobile-anotaciones/${Date.now()}_${file.name}`;
+    const up=await client.storage.from(bucket).upload(path,file,{upsert:true});
+    if(up.error){msg(noteMsg,up.error.message,'error');return}
+    archivo_url=client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    archivo_nombre=file.name;
+  }
+
+  const payload={
+    trabajador_id,
+    tipo:noteTipo.value,
+    fecha_anotacion:noteFecha.value||new Date().toISOString(),
+    responsable:'Brian Calderón',
+    titulo,
+    categoria:noteCategoria.value,
+    detalle:noteDetalle.value,
+    accion:noteAccion.value,
+    archivo_url,
+    archivo_nombre
+  };
+
+  const {error}=await client.from('anotaciones_desempeno_at').insert(payload);
+  if(error){msg(noteMsg,error.message,'error');return}
+  msg(noteMsg,'Anotación guardada correctamente.','ok');
+  await loadAll();
+  setTimeout(()=>showView('homeView'),600);
+}
+
+async function createWorker(){
+  const nombre=atNombre.value.trim();
+  const rut=atRut.value.trim();
+  if(!nombre||!rut){msg(atMsg,'Falta nombre o RUT.','error');return}
+
+  let foto_url=null,foto_nombre=null;
+  const file=atFoto.files[0];
+  if(file){
+    const clean=rut.replace(/[^a-zA-Z0-9_-]/g,'_');
+    const path=`desempeno-at/mobile-nomina/${clean}/${Date.now()}_${file.name}`;
+    const up=await client.storage.from(bucket).upload(path,file,{upsert:true});
+    if(up.error){msg(atMsg,up.error.message,'error');return}
+    foto_url=client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    foto_nombre=file.name;
+  }
+
+  const payload={nombre,rut,fecha_ingreso:atFechaIngreso.value||null,foto_url,foto_nombre,activo:true};
+  const {error}=await client.from('atendedores_nomina').insert(payload);
+  if(error){msg(atMsg,error.message,'error');return}
+  msg(atMsg,'Atendedor agregado correctamente.','ok');
+  await loadAll();
+  setTimeout(()=>showView('nominaView'),600);
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
