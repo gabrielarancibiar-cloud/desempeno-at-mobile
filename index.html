@@ -76,7 +76,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:900;margin:10p
   <div class="brand">VALEPAC · EDS 40098</div>
   <div class="hero">
     <h1>Desempeño AT Mobile</h1>
-    <p>Acceso móvil para Brian. Registra anotaciones, revisa nómina y agrega atendedores desde terreno.</p>
+    <p>Acceso móvil para Brian. Registra anotaciones, revisa nómina activa y agrega atendedores desde terreno.</p>
   </div>
   <div class="card">
     <label>Usuario</label>
@@ -237,7 +237,7 @@ async function loadAll(){
 async function loadWorkers(){
   const {data,error}=await client.from('atendedores_nomina').select('*').order('nombre',{ascending:true});
   if(error){alert('Error cargando nómina: '+error.message);return}
-  workers=data||[];
+  workers=(data||[]).filter(w=>(w.estado||'Activo')==='Activo');
 }
 
 async function loadNotes(){
